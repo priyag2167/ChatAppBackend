@@ -24,7 +24,10 @@ export function isOriginAllowed(origin: string | undefined): boolean {
     return true;
   }
 
-  const allowed = env.clientOrigins.length > 0 ? env.clientOrigins : DEFAULT_DEV_ORIGINS;
+  const allowed = env.clientOrigins.length > 0 ? [...env.clientOrigins] : [...DEFAULT_DEV_ORIGINS];
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowed.push(process.env.RENDER_EXTERNAL_URL.trim());
+  }
   if (allowed.includes("*")) {
     return true;
   }
