@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { prisma } from "../prisma/client";
 import authRoutes from "./auth.routes";
 import conversationRoutes from "./conversation.routes";
 import messageRoutes from "./message.routes";
@@ -13,6 +14,24 @@ router.get("/health", (_req, res) => {
     status: "ok",
     timestamp: new Date().toISOString(),
   });
+});
+
+router.get("/health/db", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      success: true,
+      status: "ok",
+      database: "connected",
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      status: "degraded",
+      database: "unavailable",
+    });
+  }
 });
 
 router.use("/auth", authRoutes);
